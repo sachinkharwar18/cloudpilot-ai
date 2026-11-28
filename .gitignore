@@ -21,3 +21,10 @@ ios/Pods/
 /frontend/android/capacitor-cordova-android-plugins/
 /frontend/ios/App/App/public/
 /frontend/ios/capacitor-cordova-ios-plugins/
+venv/
+.venv/
+env/
+
+# Environment secrets
+.env
+.env.*
