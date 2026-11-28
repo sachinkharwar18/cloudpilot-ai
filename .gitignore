@@ -1,0 +1,23 @@
+
+# Local tools
+.tools/
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+*.db
+.vite/
+dist/
+build/
+release/
+android/**/build/
+ios/Pods/
+/frontend/android/app/src/main/assets/
+/frontend/android/capacitor-cordova-android-plugins/
+/frontend/ios/App/App/public/
+/frontend/ios/capacitor-cordova-ios-plugins/

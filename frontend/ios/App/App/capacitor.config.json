@@ -1,0 +1,17 @@
+{
+	"appId": "ai.cloudpilot.app",
+	"appName": "CloudPilot AI",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https",
+		"cleartext": true
+	},
+	"plugins": {
+		"SplashScreen": {
+			"launchShowDuration": 2000,
+			"backgroundColor": "#060918",
+			"showSpinner": false
+		}
+	},
+	"packageClassList": []
+}
