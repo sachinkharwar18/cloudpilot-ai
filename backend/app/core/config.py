@@ -20,13 +20,15 @@ class Settings(BaseSettings):
     AWS_REGION: str = "ap-south-1"
 
     # CORS origins: includes Web, Mobile (Capacitor), and Desktop (Electron)
+           
     CORS_ORIGINS: str = (
         "http://localhost:5173,"
         "http://localhost:3000,"
         "http://127.0.0.1:3000,"
         "capacitor://localhost,"
         "https://localhost,"
-        "http://localhost"
+        "http://localhost,"
+        "https://cloudpilot-ai-frontend.onrender.com"
     )
 
     @property
