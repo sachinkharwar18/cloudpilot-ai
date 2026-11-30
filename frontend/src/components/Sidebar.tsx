@@ -1,4 +1,5 @@
-import React from 'react'
+
+import React, { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useNav } from '../context/NavContext'
@@ -11,6 +12,25 @@ interface NavItemProps {
   onClick?: () => void
 }
 
+const STORAGE_KEY = 'cloudpilot-alerts'
+
+function getUnresolvedCount(): number {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+
+    if (!saved) return 3
+
+    const alerts = JSON.parse(saved)
+
+    if (!Array.isArray(alerts)) return 3
+
+    return alerts.filter((alert: any) => !alert.resolved).length
+  } catch (error) {
+    console.error('Could not read alert count:', error)
+    return 3
+  }
+}
+
 function NavItem({ to, icon, label, badge, onClick }: NavItemProps) {
   return (
     <NavLink
@@ -20,6 +40,7 @@ function NavItem({ to, icon, label, badge, onClick }: NavItemProps) {
     >
       <span className="nav-icon">{icon}</span>
       <span>{label}</span>
+
       {badge !== undefined && badge > 0 && (
         <span className="nav-badge">{badge}</span>
       )}
@@ -31,6 +52,24 @@ export default function Sidebar() {
   const { user, org, logout } = useAuth()
   const { isSidebarOpen, closeSidebar } = useNav()
   const navigate = useNavigate()
+
+  const [unresolvedCount, setUnresolvedCount] = useState(getUnresolvedCount)
+
+  useEffect(() => {
+    const updateCount = () => {
+      setUnresolvedCount(getUnresolvedCount())
+    }
+
+    window.addEventListener('alertsUpdated', updateCount)
+    window.addEventListener('storage', updateCount)
+
+    updateCount()
+
+    return () => {
+      window.removeEventListener('alertsUpdated', updateCount)
+      window.removeEventListener('storage', updateCount)
+    }
+  }, [])
 
   const handleLogout = () => {
     closeSidebar()
@@ -50,10 +89,11 @@ export default function Sidebar() {
       )}
 
       <aside className={`sidebar ${isSidebarOpen ? 'sidebar-open' : ''}`}>
-        {/* Logo and Mobile Close Button */}
+        {/* Logo */}
         <div className="sidebar-logo">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <div className="sidebar-logo-icon">☁️</div>
+
             <div>
               <div className="sidebar-logo-text">CloudPilot AI</div>
               <div className="sidebar-logo-sub">Cloud Platform</div>
@@ -82,19 +122,68 @@ export default function Sidebar() {
         {/* Navigation */}
         <nav className="sidebar-nav">
           <div className="nav-section-title">Overview</div>
-          <NavItem to="/dashboard" icon="📊" label="Dashboard" onClick={closeSidebar} />
 
-          <div className="nav-section-title" style={{ marginTop: '0.5rem' }}>Infrastructure</div>
-          <NavItem to="/servers" icon="🖥️" label="Servers" onClick={closeSidebar} />
-          <NavItem to="/monitoring" icon="📡" label="Monitoring" onClick={closeSidebar} />
-          <NavItem to="/loadbalancer" icon="⚖️" label="Load Balancer" onClick={closeSidebar} />
+          <NavItem
+            to="/dashboard"
+            icon="📊"
+            label="Dashboard"
+            onClick={closeSidebar}
+          />
 
-          <div className="nav-section-title" style={{ marginTop: '0.5rem' }}>Intelligence</div>
-          <NavItem to="/predictions" icon="🤖" label="ML Predictions" onClick={closeSidebar} />
-          <NavItem to="/alerts" icon="🔔" label="Alerts" badge={3} onClick={closeSidebar} />
+          <div className="nav-section-title" style={{ marginTop: '0.5rem' }}>
+            Infrastructure
+          </div>
 
-          <div className="nav-section-title" style={{ marginTop: '0.5rem' }}>Management</div>
-          <NavItem to="/settings" icon="⚙️" label="Settings" onClick={closeSidebar} />
+          <NavItem
+            to="/servers"
+            icon="🖥️"
+            label="Servers"
+            onClick={closeSidebar}
+          />
+
+          <NavItem
+            to="/monitoring"
+            icon="📡"
+            label="Monitoring"
+            onClick={closeSidebar}
+          />
+
+          <NavItem
+            to="/loadbalancer"
+            icon="⚖️"
+            label="Load Balancer"
+            onClick={closeSidebar}
+          />
+
+          <div className="nav-section-title" style={{ marginTop: '0.5rem' }}>
+            Intelligence
+          </div>
+
+          <NavItem
+            to="/predictions"
+            icon="🤖"
+            label="ML Predictions"
+            onClick={closeSidebar}
+          />
+
+          <NavItem
+            to="/alerts"
+            icon="🔔"
+            label="Alerts"
+            badge={unresolvedCount}
+            onClick={closeSidebar}
+          />
+
+          <div className="nav-section-title" style={{ marginTop: '0.5rem' }}>
+            Management
+          </div>
+
+          <NavItem
+            to="/settings"
+            icon="⚙️"
+            label="Settings"
+            onClick={closeSidebar}
+          />
         </nav>
 
         {/* User Footer */}
@@ -129,6 +218,7 @@ export default function Sidebar() {
             >
               {user?.name?.charAt(0).toUpperCase() || 'U'}
             </div>
+
             <div style={{ overflow: 'hidden' }}>
               <div
                 style={{
@@ -142,7 +232,10 @@ export default function Sidebar() {
               >
                 {user?.name || 'User'}
               </div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Sign out →</div>
+
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                Sign out →
+              </div>
             </div>
           </div>
         </div>

@@ -199,7 +199,11 @@ export default function LoadBalancer() {
                       </div>
                       <div>
                         <span style={{ color: 'var(--text-muted)' }}>Execution Latency:</span>
-                        <div style={{ color: '#34d399', fontFamily: 'monospace', marginTop: '2px' }}>{lastRoute.response_time_ms.toFixed(2)} ms</div>
+                        <div style={{ color: '#34d399', fontFamily: 'monospace', marginTop: '2px' }}>
+  {lastRoute.response_time_ms != null && Number.isFinite(Number(lastRoute.response_time_ms))
+    ? `${Number(lastRoute.response_time_ms).toFixed(2)} ms`
+    : '—'}
+</div>
                       </div>
                     </div>
                     <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid rgba(255,255,255,0.05)', fontSize: '0.785rem', color: 'var(--text-secondary)' }}>
@@ -270,7 +274,9 @@ export default function LoadBalancer() {
                         <span className="badge badge-info">{log.algorithm}</span>
                       </td>
                       <td style={{ padding: '0.85rem 1.25rem', fontFamily: 'monospace', color: '#06b6d4', fontSize: '0.85rem' }}>
-                        {log.response_time.toFixed(2)} ms
+                        {log.response_time != null && Number.isFinite(Number(log.response_time))
+  ? `${Number(log.response_time).toFixed(2)} ms`
+  : '—'}
                       </td>
                       <td style={{ padding: '0.85rem 1.25rem' }}>
                         <span className="badge badge-online">200 OK</span>

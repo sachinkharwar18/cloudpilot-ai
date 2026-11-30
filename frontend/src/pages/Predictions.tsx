@@ -32,7 +32,15 @@ export default function Predictions() {
   useEffect(() => {
     fetchForecast()
   }, [org, forecastHours])
-
+   const peakLoad =
+    summary?.peak_load_pct ??
+    (data.length > 0
+      ? Math.max(
+          ...data
+            .map(item => Number(item.predicted_cpu))
+            .filter(value => Number.isFinite(value))
+        )
+      : null)
   return (
     <>
       <div className="app-bg" />
@@ -85,7 +93,9 @@ export default function Predictions() {
               <div className="glass-card stat-card">
                 <div className="stat-icon cyan">📈</div>
                 <div className="stat-value" style={{ color: '#06b6d4' }}>
-                  {summary ? `${summary.peak_load_pct?.toFixed(0)}%` : '78%'}
+                  {peakLoad !== null && Number.isFinite(Number(peakLoad))
+  ? `${Number(peakLoad).toFixed(0)}%`
+  : 'N/A'}
                 </div>
                 <div className="stat-label">Projected Peak Load</div>
                 <div className="stat-change down">Expected in 4 hours</div>
